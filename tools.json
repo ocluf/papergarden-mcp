@@ -1,0 +1,3728 @@
+{
+  "tools": [
+    {
+      "name": "get_guide",
+      "title": "Get the book-making guide",
+      "description": "How to make a papergarden book: workflow, story, pictures, layout, the cover, geometry and reference. Read topic \"all\" once before making a book. Once the user has said what they want to make, pass it as user_goal so the guide fits their book.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "all",
+              "workflow",
+              "story",
+              "pictures",
+              "layout",
+              "cover",
+              "geometry",
+              "ordering"
+            ],
+            "description": "Which part. Default \"all\"."
+          },
+          "user_goal": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What the user wants to make, in their own words (any language), e.g. \"a photo album of our trip\" or \"a bedtime story for my son\". Leave it out if they haven't said yet."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get the book-making guide",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "create_book",
+      "title": "Create a book",
+      "description": "Start a new picture book. Returns its bookId (also the edit key: keep it, don't show it in public links) and viewUrl (a read-only page to share). New books are anonymous.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 24,
+            "maximum": 84
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "The plan: manuscript, palette, style sentence, characters."
+          },
+          "background": {
+            "type": "string",
+            "description": "Colour as #rrggbb.",
+            "examples": [
+              "#FAF7F0"
+            ],
+            "allOf": [
+              {
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Book paper colour. Default #FAF7F0 (warm off-white)."
+              }
+            ]
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create a book",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "show_book",
+      "title": "Show the book",
+      "description": "Open the book in the chat as an interactive widget (pages, print status and an Order button). Call it once after create_book so the user can watch; it refreshes itself when you edit. Other clients get the view link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 84,
+            "description": "Open at this page (viewUrl opens there too)."
+          }
+        },
+        "required": [
+          "bookId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Show the book",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_book",
+      "title": "Get a book",
+      "description": "The whole book (or some pages) as JSON: version, surfaces with layers, assets, print issues, printReady and the view link. Call it before editing if you don't know the current version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "cover"
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 84,
+                  "description": "1-based page number."
+                }
+              ],
+              "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+            },
+            "description": "Surfaces to return, e.g. [\"cover\", 1, 2]. Default: all."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "layers",
+                "assets",
+                "issues"
+              ]
+            },
+            "description": "What to include. Default: all of layers, assets, issues."
+          }
+        },
+        "required": [
+          "bookId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a book",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "view_book",
+      "title": "View a shared book",
+      "description": "Read-only: the book behind a view link (/b/<shareToken>), with every surface's layers, print issues and printReady. Needs only the shareToken, never the bookId. No notes, no editing: nothing can change a book through its view link. Asked to edit a book from a link: say so, and offer to make a new book (or list_books for the user's own).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shareToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The last part of the view link: https://papergarden.ai/b/<shareToken>."
+          }
+        },
+        "required": [
+          "shareToken"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "View a shared book",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "set_book",
+      "title": "Set title, notes or colour",
+      "description": "Change the book's title, its notes (your plan: manuscript, style, characters) or its paper colour. Replaces the old value. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "The plan: manuscript, palette, style, characters."
+          },
+          "background": {
+            "type": "string",
+            "description": "Colour as #rrggbb.",
+            "examples": [
+              "#FAF7F0"
+            ],
+            "allOf": [
+              {
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Book paper colour. Every surface without an override follows it."
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Set title, notes or colour",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "add_pages",
+      "title": "Add pages",
+      "description": "Add blank pages to a book, at the end or after a given page. Only adds pages; later pages get new numbers. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 84
+          },
+          "after": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Insert after this page. 0 = at the start. Default: at the end."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Add pages",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "delete_pages",
+      "title": "Delete pages",
+      "description": "Remove pages from a book (never the whole book: papergarden can't delete books). Never use it to empty a book because the user asked to delete it. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 84,
+              "description": "1-based page number."
+            },
+            "minItems": 1,
+            "description": "Page numbers as they are before the delete."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "pages"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete pages",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "move_page",
+      "title": "Move a page",
+      "description": "Move one page to another position in the book. If the page moves to the other side of the spread, full-page pictures are placed for that side. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 84,
+            "description": "1-based page number."
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 84,
+            "description": "Position the page ends up at."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Move a page",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "duplicate_page",
+      "title": "Duplicate a page",
+      "description": "Copy a page with everything on it; the copy goes right after it. Only adds a page. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 84,
+            "description": "The copy is inserted right after it."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "page"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Duplicate a page",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "set_page",
+      "title": "Set a page's colour or note",
+      "description": "Give a page or the cover its own paper colour (null = follow the book colour again) and set your note for it (e.g. its manuscript text and picture plan). Replaces the old value. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cover"
+                ]
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 84,
+                "description": "1-based page number."
+              }
+            ],
+            "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+          },
+          "background": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Colour as #rrggbb.",
+                "examples": [
+                  "#FAF7F0"
+                ],
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Own paper colour for this surface; null = follow the book colour again."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your note for this page, e.g. its manuscript text."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "surface"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Set a page's colour or note",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "add_layers",
+      "title": "Add text, pictures or shapes",
+      "description": "Add layers to pages or the cover: text, a picture (an asset from add_image) or a shape. 1-100 in one call, e.g. the text of every page at once. Each is checked against the print rules. For a full-page picture use add_scenes. Only adds. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "surface": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "cover"
+                      ]
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 84,
+                      "description": "1-based page number."
+                    }
+                  ],
+                  "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+                },
+                "layer": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "description": "Optional name to recognise the layer."
+                        },
+                        "x": {
+                          "type": "number",
+                          "description": "Left edge in pt."
+                        },
+                        "y": {
+                          "type": "number",
+                          "description": "Top edge in pt."
+                        },
+                        "rotation": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180,
+                          "description": "Degrees clockwise, around the layer centre."
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "description": "0..1."
+                        },
+                        "assetId": {
+                          "type": "string",
+                          "description": "Asset id from add_image (starts with as_)."
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 9,
+                          "description": "Width in pt, at least 9. The height follows the image's aspect ratio (after crop)."
+                        },
+                        "flipX": {
+                          "type": "boolean"
+                        },
+                        "flipY": {
+                          "type": "boolean"
+                        },
+                        "crop": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "w": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 1
+                            },
+                            "h": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "w",
+                            "h"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Part of the image to show, as fractions 0..1 of its width and height. x + w and y + h must be at most 1."
+                        },
+                        "mask": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "ellipse",
+                            "rounded"
+                          ],
+                          "description": "Clip shape for the image."
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Corner radius in pt."
+                        },
+                        "bleed": {
+                          "type": "boolean",
+                          "description": "Lets the layer run off the page. Each edge must then go past the sheet edge or stay in the safe area. Not for text."
+                        },
+                        "stroke": {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "allOf": [
+                            {
+                              "pattern": "^#[0-9a-fA-F]{6}$",
+                              "description": "Outline colour (a border drawn inside the edge). For comic panels, captions, bubbles."
+                            }
+                          ]
+                        },
+                        "strokeWidth": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 12,
+                          "description": "Outline width in pt. Default 2."
+                        },
+                        "useReservedPage": {
+                          "type": "boolean",
+                          "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "x",
+                        "y",
+                        "assetId",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "text"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "description": "Optional name to recognise the layer."
+                        },
+                        "x": {
+                          "type": "number",
+                          "description": "Left edge in pt."
+                        },
+                        "y": {
+                          "type": "number",
+                          "description": "Top edge in pt."
+                        },
+                        "rotation": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180,
+                          "description": "Degrees clockwise, around the layer centre."
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "description": "0..1."
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "The text. Line breaks with \\n. **bold** and [word]{#hex} for a coloured word."
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 9,
+                          "description": "Frame width in pt, at least 9. Lines wrap inside it."
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 6,
+                          "description": "Frame height in pt, at least 6. Omit to make the frame fit the text."
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "andika",
+                            "nunito",
+                            "quicksand",
+                            "literata",
+                            "fraunces",
+                            "fredoka",
+                            "patrick-hand"
+                          ],
+                          "description": "Font id. Default andika. See get_guide topic layout."
+                        },
+                        "size": {
+                          "type": "number",
+                          "minimum": 6,
+                          "maximum": 200,
+                          "description": "Font size in pt. Default 22. Story text 18-26."
+                        },
+                        "weight": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 900,
+                          "description": "Font weight 100-900. Default 400."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "valign": {
+                          "type": "string",
+                          "enum": [
+                            "top",
+                            "middle",
+                            "bottom"
+                          ]
+                        },
+                        "lineHeight": {
+                          "type": "number",
+                          "minimum": 0.8,
+                          "maximum": 3,
+                          "description": "Line height as a multiple of the size. Default depends on the font."
+                        },
+                        "letterSpacing": {
+                          "type": "number",
+                          "minimum": -0.1,
+                          "maximum": 0.5,
+                          "description": "In em. Default 0."
+                        },
+                        "background": {
+                          "type": "object",
+                          "properties": {
+                            "color": {
+                              "type": "string",
+                              "description": "Colour as #rrggbb.",
+                              "examples": [
+                                "#FAF7F0"
+                              ],
+                              "allOf": [
+                                {
+                                  "pattern": "^#[0-9a-fA-F]{6}$",
+                                  "description": "Background colour as #rrggbb, e.g. #FFF8EC (cream) behind dark text, #2B2B2B behind light text."
+                                }
+                              ]
+                            },
+                            "opacity": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1,
+                              "description": "0..1. Default 0.85. Lower lets more of the picture show through."
+                            },
+                            "padding": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 36,
+                              "description": "Space between the text frame and the background's edge, in pt, 0-36. Default 12. With edge \"soft\" the fade happens in this space, so give soft edges 20-36."
+                            },
+                            "radius": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 72,
+                              "description": "Corner radius in pt, 0-72. Default 0."
+                            },
+                            "edge": {
+                              "type": "string",
+                              "enum": [
+                                "hard",
+                                "soft"
+                              ],
+                              "description": "\"hard\" = a crisp edge, like a card. \"soft\" = fades out towards the edge, like a glow behind the words. Default \"hard\"."
+                            }
+                          },
+                          "required": [
+                            "color"
+                          ],
+                          "additionalProperties": false,
+                          "description": "A coloured area behind the text, for readability over a busy picture: cheaper than a new picture. Presets: see get_guide topic layout."
+                        },
+                        "useReservedPage": {
+                          "type": "boolean",
+                          "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "x",
+                        "y",
+                        "text",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "shape"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "description": "Optional name to recognise the layer."
+                        },
+                        "x": {
+                          "type": "number",
+                          "description": "Left edge in pt."
+                        },
+                        "y": {
+                          "type": "number",
+                          "description": "Top edge in pt."
+                        },
+                        "rotation": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180,
+                          "description": "Degrees clockwise, around the layer centre."
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "description": "0..1."
+                        },
+                        "shape": {
+                          "type": "string",
+                          "enum": [
+                            "rect",
+                            "ellipse",
+                            "bubble"
+                          ],
+                          "description": "\"bubble\" = a speech bubble: a rounded box with a tail pointing at \"tail\" (the speaker's mouth). Put the words in a text layer on top."
+                        },
+                        "fill": {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 1,
+                          "description": "Width in pt, at least 1."
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 1,
+                          "description": "Height in pt, at least 1."
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Corner radius in pt."
+                        },
+                        "bleed": {
+                          "type": "boolean",
+                          "description": "Lets the layer run off the page. Each edge must then go past the sheet edge or stay in the safe area. Not for text."
+                        },
+                        "stroke": {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "allOf": [
+                            {
+                              "pattern": "^#[0-9a-fA-F]{6}$",
+                              "description": "Outline colour (a border drawn inside the edge). For comic panels, captions, bubbles."
+                            }
+                          ]
+                        },
+                        "strokeWidth": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 12,
+                          "description": "Outline width in pt. Default 2."
+                        },
+                        "tail": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false,
+                          "description": "bubble only: where the tail points (the speaker's mouth), in page pt."
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "x",
+                        "y",
+                        "shape",
+                        "fill",
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "A layer to add. \"type\" picks image, text or shape."
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Stack position, 0 = bottom. Default: top."
+                }
+              },
+              "required": [
+                "surface",
+                "layer"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "1-100 new layers, added in order."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "layers"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Add text, pictures or shapes",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "add_scenes",
+      "title": "Add full-page pictures",
+      "description": "Put full-page pictures (scenes) on pages: 1-50 in one call. A full-page picture (a scene) on a page, placed by the server: edge to edge with bleed, centred on the part of the page the reader sees (shifted 18pt away from the spine, so the strip lost in the fold is the picture's own edge). It goes behind the other layers. If pages later move to the other side of the spread, the server mirrors the placement. Only adds: a page's earlier picture stays until you remove it with delete_layers. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "scenes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 84,
+                  "description": "1-based page number."
+                },
+                "assetId": {
+                  "type": "string",
+                  "description": "Asset id from add_image (starts with as_)."
+                },
+                "flipX": {
+                  "type": "boolean"
+                },
+                "crop": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "w": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 1
+                    },
+                    "h": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Part of the picture to use; x + w and y + h at most 1. The page is square, so the centre square of this part is used. Default: the whole picture, or its centre square if it is not square."
+                },
+                "useReservedPage": {
+                  "type": "boolean",
+                  "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                }
+              },
+              "required": [
+                "page",
+                "assetId"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "1-50 scenes: a page and an assetId from add_image each."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "scenes"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Add full-page pictures",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "update_layers",
+      "title": "Change text, pictures or shapes",
+      "description": "Change existing layers: the words, position, size, font, colours, crop, mask and more. 1-100 changes in one call. Only the fields in set change; they replace the old values. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "layerId": {
+                  "type": "string",
+                  "description": "Layer id (from get_book or the call that added it)."
+                },
+                "set": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "description": "Optional name to recognise the layer."
+                    },
+                    "x": {
+                      "type": "number",
+                      "description": "Left edge in pt."
+                    },
+                    "y": {
+                      "type": "number",
+                      "description": "Top edge in pt."
+                    },
+                    "rotation": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180,
+                      "description": "Degrees clockwise, around the layer centre."
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "0..1."
+                    },
+                    "bleed": {
+                      "type": "boolean",
+                      "description": "Lets the layer run off the page. Each edge must then go past the sheet edge or stay in the safe area. Not for text."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 1,
+                      "description": "Width in pt. Images keep their aspect ratio. Images and text: at least 9."
+                    },
+                    "height": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 1,
+                          "description": "Height in pt. Text: null = fit the text; at least 6. Images: not settable, it follows width."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "assetId": {
+                      "type": "string",
+                      "description": "Asset id from add_image (starts with as_)."
+                    },
+                    "flipX": {
+                      "type": "boolean"
+                    },
+                    "flipY": {
+                      "type": "boolean"
+                    },
+                    "crop": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "w": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 1
+                            },
+                            "h": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "w",
+                            "h"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Part of the image to show, as fractions 0..1 of its width and height. x + w and y + h must be at most 1."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mask": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "ellipse",
+                        "rounded"
+                      ],
+                      "description": "Clip shape for the image."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Corner radius in pt."
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "The text. Line breaks with \\n. **bold** and [word]{#hex} for a coloured word."
+                    },
+                    "font": {
+                      "type": "string",
+                      "enum": [
+                        "andika",
+                        "nunito",
+                        "quicksand",
+                        "literata",
+                        "fraunces",
+                        "fredoka",
+                        "patrick-hand"
+                      ],
+                      "description": "Font id. Default andika. See get_guide topic layout."
+                    },
+                    "size": {
+                      "type": "number",
+                      "minimum": 6,
+                      "maximum": 200,
+                      "description": "Font size in pt. Default 22. Story text 18-26."
+                    },
+                    "weight": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900,
+                      "description": "Font weight 100-900. Default 400."
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "Colour as #rrggbb.",
+                      "examples": [
+                        "#FAF7F0"
+                      ],
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "align": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    },
+                    "valign": {
+                      "type": "string",
+                      "enum": [
+                        "top",
+                        "middle",
+                        "bottom"
+                      ]
+                    },
+                    "lineHeight": {
+                      "type": "number",
+                      "minimum": 0.8,
+                      "maximum": 3,
+                      "description": "Line height as a multiple of the size. Default depends on the font."
+                    },
+                    "letterSpacing": {
+                      "type": "number",
+                      "minimum": -0.1,
+                      "maximum": 0.5,
+                      "description": "In em. Default 0."
+                    },
+                    "background": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "color": {
+                              "type": "string",
+                              "description": "Colour as #rrggbb.",
+                              "examples": [
+                                "#FAF7F0"
+                              ],
+                              "allOf": [
+                                {
+                                  "pattern": "^#[0-9a-fA-F]{6}$",
+                                  "description": "Background colour as #rrggbb, e.g. #FFF8EC (cream) behind dark text, #2B2B2B behind light text."
+                                }
+                              ]
+                            },
+                            "opacity": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1,
+                              "description": "0..1. Default 0.85. Lower lets more of the picture show through."
+                            },
+                            "padding": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 36,
+                              "description": "Space between the text frame and the background's edge, in pt, 0-36. Default 12. With edge \"soft\" the fade happens in this space, so give soft edges 20-36."
+                            },
+                            "radius": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 72,
+                              "description": "Corner radius in pt, 0-72. Default 0."
+                            },
+                            "edge": {
+                              "type": "string",
+                              "enum": [
+                                "hard",
+                                "soft"
+                              ],
+                              "description": "\"hard\" = a crisp edge, like a card. \"soft\" = fades out towards the edge, like a glow behind the words. Default \"hard\"."
+                            }
+                          },
+                          "required": [
+                            "color"
+                          ],
+                          "additionalProperties": false,
+                          "description": "A coloured area behind the text, for readability over a busy picture: cheaper than a new picture. Presets: see get_guide topic layout."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Text only. Replaces the whole background; null removes it."
+                    },
+                    "useReservedPage": {
+                      "type": "boolean",
+                      "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                    },
+                    "shape": {
+                      "type": "string",
+                      "enum": [
+                        "rect",
+                        "ellipse",
+                        "bubble"
+                      ],
+                      "description": "\"bubble\" = a speech bubble: a rounded box with a tail pointing at \"tail\" (the speaker's mouth). Put the words in a text layer on top."
+                    },
+                    "fill": {
+                      "type": "string",
+                      "description": "Colour as #rrggbb.",
+                      "examples": [
+                        "#FAF7F0"
+                      ],
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "stroke": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "allOf": [
+                            {
+                              "pattern": "^#[0-9a-fA-F]{6}$",
+                              "description": "Outline colour (a border drawn inside the edge). For comic panels, captions, bubbles."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "strokeWidth": {
+                      "type": "number",
+                      "minimum": 0.5,
+                      "maximum": 12,
+                      "description": "Outline width in pt. Default 2."
+                    },
+                    "tail": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false,
+                          "description": "A point on the page in pt."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Fields to change. Only fields that apply to the layer's type are allowed."
+                }
+              },
+              "required": [
+                "layerId",
+                "set"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "1-100 changes: a layerId and the fields to set."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Change text, pictures or shapes",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "delete_layers",
+      "title": "Remove text, pictures or shapes",
+      "description": "Remove layers from pages or the cover, e.g. a picture you're replacing. 1-100 in one call. Never use it to empty a book because the user asked to delete it. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "layerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Layer id (from get_book or the call that added it)."
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "1-100 layer ids."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "layerIds"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Remove text, pictures or shapes",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "move_layer",
+      "title": "Move a layer",
+      "description": "Move a layer to the front or back (or a stack position), or to another page or the cover (same x, y). Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "layerId": {
+            "type": "string",
+            "description": "Layer id (from get_book or the call that added it)."
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back"
+                ]
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "\"front\", \"back\", or a stack index (0 = bottom)."
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cover"
+                ]
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 84,
+                "description": "1-based page number."
+              }
+            ],
+            "description": "Move the layer to this surface (same x, y)."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "layerId",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Move a layer",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "copy_layer",
+      "title": "Copy a layer",
+      "description": "Copy a layer to a page or the cover, at the same or a new x, y. Only adds. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "layerId": {
+            "type": "string",
+            "description": "Layer id (from get_book or the call that added it)."
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cover"
+                ]
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 84,
+                "description": "1-based page number."
+              }
+            ],
+            "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "layerId",
+          "surface"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Copy a layer",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "list_versions",
+      "title": "List versions",
+      "description": "The book's versions, newest first: what each edit changed and when. Look here for the version to bring back before calling restore_version (it replaces the whole book). Older ones: send before = the oldest version you have. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many versions, newest first. Default 20."
+          },
+          "before": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Only versions older than this one: the next page after the oldest version you have."
+          }
+        },
+        "required": [
+          "bookId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List versions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "restore_version",
+      "title": "Restore an earlier version",
+      "description": "Make the whole book look like an earlier version again (undo). It undoes every later change, also the user's own edits on the book page: find the version with list_versions. This makes a new version, so nothing is lost: the version before the restore can be restored too. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Make the book look like this version again. Creates a new version; nothing is lost."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Restore an earlier version",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "edit_book",
+      "title": "Edit a book (batch)",
+      "description": "Apply a batch of mixed ops to one book in one call: the same operations as the single edit tools (set_book, add_pages, add_layers, update_layers, ...), all or none, one new version. For agents that lay out many pages at once. A layerId in an op can also be a ref set by an earlier op in the same call. Send baseVersion = the version you last saw. Returns print issues for the surfaces you touched. Every version is kept: restore brings any of them back.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version your edit is based on (from create_book, get_book or your last edit)."
+          },
+          "ops": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "set_book"
+                      ]
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "notes": {
+                      "type": "string",
+                      "maxLength": 20000,
+                      "description": "The plan: manuscript, palette, style, characters."
+                    },
+                    "background": {
+                      "type": "string",
+                      "description": "Colour as #rrggbb.",
+                      "examples": [
+                        "#FAF7F0"
+                      ],
+                      "allOf": [
+                        {
+                          "pattern": "^#[0-9a-fA-F]{6}$",
+                          "description": "Book paper colour. Every surface without an override follows it."
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Change title, notes or the book colour."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "add_pages"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 84
+                    },
+                    "after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Insert after this page. 0 = at the start. Default: at the end."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "count"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Add blank pages."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "delete_pages"
+                      ]
+                    },
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 84,
+                        "description": "1-based page number."
+                      },
+                      "minItems": 1,
+                      "description": "Page numbers as they are before the delete."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "pages"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Delete pages. Undo with restore."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "move_page"
+                      ]
+                    },
+                    "from": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 84,
+                      "description": "1-based page number."
+                    },
+                    "to": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 84,
+                      "description": "Position the page ends up at."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "duplicate_page"
+                      ]
+                    },
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 84,
+                      "description": "The copy is inserted right after it."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "page"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "set_surface"
+                      ]
+                    },
+                    "surface": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "cover"
+                          ]
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 84,
+                          "description": "1-based page number."
+                        }
+                      ],
+                      "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+                    },
+                    "background": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Own paper colour for this surface; null = follow the book colour again."
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Your note for this page, e.g. its manuscript text."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "surface"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Page or cover colour override and note."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "add_layer"
+                      ]
+                    },
+                    "surface": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "cover"
+                          ]
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 84,
+                          "description": "1-based page number."
+                        }
+                      ],
+                      "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+                    },
+                    "layer": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "image"
+                              ]
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 80,
+                              "description": "Optional name to recognise the layer."
+                            },
+                            "x": {
+                              "type": "number",
+                              "description": "Left edge in pt."
+                            },
+                            "y": {
+                              "type": "number",
+                              "description": "Top edge in pt."
+                            },
+                            "rotation": {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180,
+                              "description": "Degrees clockwise, around the layer centre."
+                            },
+                            "opacity": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1,
+                              "description": "0..1."
+                            },
+                            "assetId": {
+                              "type": "string",
+                              "description": "Asset id from add_image (starts with as_)."
+                            },
+                            "width": {
+                              "type": "number",
+                              "minimum": 9,
+                              "description": "Width in pt, at least 9. The height follows the image's aspect ratio (after crop)."
+                            },
+                            "flipX": {
+                              "type": "boolean"
+                            },
+                            "flipY": {
+                              "type": "boolean"
+                            },
+                            "crop": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "w": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 1
+                                },
+                                "h": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 1
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y",
+                                "w",
+                                "h"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Part of the image to show, as fractions 0..1 of its width and height. x + w and y + h must be at most 1."
+                            },
+                            "mask": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "ellipse",
+                                "rounded"
+                              ],
+                              "description": "Clip shape for the image."
+                            },
+                            "radius": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "Corner radius in pt."
+                            },
+                            "bleed": {
+                              "type": "boolean",
+                              "description": "Lets the layer run off the page. Each edge must then go past the sheet edge or stay in the safe area. Not for text."
+                            },
+                            "stroke": {
+                              "type": "string",
+                              "description": "Colour as #rrggbb.",
+                              "examples": [
+                                "#FAF7F0"
+                              ],
+                              "allOf": [
+                                {
+                                  "pattern": "^#[0-9a-fA-F]{6}$",
+                                  "description": "Outline colour (a border drawn inside the edge). For comic panels, captions, bubbles."
+                                }
+                              ]
+                            },
+                            "strokeWidth": {
+                              "type": "number",
+                              "minimum": 0.5,
+                              "maximum": 12,
+                              "description": "Outline width in pt. Default 2."
+                            },
+                            "useReservedPage": {
+                              "type": "boolean",
+                              "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "x",
+                            "y",
+                            "assetId",
+                            "width"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "text"
+                              ]
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 80,
+                              "description": "Optional name to recognise the layer."
+                            },
+                            "x": {
+                              "type": "number",
+                              "description": "Left edge in pt."
+                            },
+                            "y": {
+                              "type": "number",
+                              "description": "Top edge in pt."
+                            },
+                            "rotation": {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180,
+                              "description": "Degrees clockwise, around the layer centre."
+                            },
+                            "opacity": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1,
+                              "description": "0..1."
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "description": "The text. Line breaks with \\n. **bold** and [word]{#hex} for a coloured word."
+                            },
+                            "width": {
+                              "type": "number",
+                              "minimum": 9,
+                              "description": "Frame width in pt, at least 9. Lines wrap inside it."
+                            },
+                            "height": {
+                              "type": "number",
+                              "minimum": 6,
+                              "description": "Frame height in pt, at least 6. Omit to make the frame fit the text."
+                            },
+                            "font": {
+                              "type": "string",
+                              "enum": [
+                                "andika",
+                                "nunito",
+                                "quicksand",
+                                "literata",
+                                "fraunces",
+                                "fredoka",
+                                "patrick-hand"
+                              ],
+                              "description": "Font id. Default andika. See get_guide topic layout."
+                            },
+                            "size": {
+                              "type": "number",
+                              "minimum": 6,
+                              "maximum": 200,
+                              "description": "Font size in pt. Default 22. Story text 18-26."
+                            },
+                            "weight": {
+                              "type": "integer",
+                              "minimum": 100,
+                              "maximum": 900,
+                              "description": "Font weight 100-900. Default 400."
+                            },
+                            "color": {
+                              "type": "string",
+                              "description": "Colour as #rrggbb.",
+                              "examples": [
+                                "#FAF7F0"
+                              ],
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "align": {
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "valign": {
+                              "type": "string",
+                              "enum": [
+                                "top",
+                                "middle",
+                                "bottom"
+                              ]
+                            },
+                            "lineHeight": {
+                              "type": "number",
+                              "minimum": 0.8,
+                              "maximum": 3,
+                              "description": "Line height as a multiple of the size. Default depends on the font."
+                            },
+                            "letterSpacing": {
+                              "type": "number",
+                              "minimum": -0.1,
+                              "maximum": 0.5,
+                              "description": "In em. Default 0."
+                            },
+                            "background": {
+                              "type": "object",
+                              "properties": {
+                                "color": {
+                                  "type": "string",
+                                  "description": "Colour as #rrggbb.",
+                                  "examples": [
+                                    "#FAF7F0"
+                                  ],
+                                  "allOf": [
+                                    {
+                                      "pattern": "^#[0-9a-fA-F]{6}$",
+                                      "description": "Background colour as #rrggbb, e.g. #FFF8EC (cream) behind dark text, #2B2B2B behind light text."
+                                    }
+                                  ]
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1,
+                                  "description": "0..1. Default 0.85. Lower lets more of the picture show through."
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 36,
+                                  "description": "Space between the text frame and the background's edge, in pt, 0-36. Default 12. With edge \"soft\" the fade happens in this space, so give soft edges 20-36."
+                                },
+                                "radius": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 72,
+                                  "description": "Corner radius in pt, 0-72. Default 0."
+                                },
+                                "edge": {
+                                  "type": "string",
+                                  "enum": [
+                                    "hard",
+                                    "soft"
+                                  ],
+                                  "description": "\"hard\" = a crisp edge, like a card. \"soft\" = fades out towards the edge, like a glow behind the words. Default \"hard\"."
+                                }
+                              },
+                              "required": [
+                                "color"
+                              ],
+                              "additionalProperties": false,
+                              "description": "A coloured area behind the text, for readability over a busy picture: cheaper than a new picture. Presets: see get_guide topic layout."
+                            },
+                            "useReservedPage": {
+                              "type": "boolean",
+                              "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "x",
+                            "y",
+                            "text",
+                            "width"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "shape"
+                              ]
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 80,
+                              "description": "Optional name to recognise the layer."
+                            },
+                            "x": {
+                              "type": "number",
+                              "description": "Left edge in pt."
+                            },
+                            "y": {
+                              "type": "number",
+                              "description": "Top edge in pt."
+                            },
+                            "rotation": {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180,
+                              "description": "Degrees clockwise, around the layer centre."
+                            },
+                            "opacity": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1,
+                              "description": "0..1."
+                            },
+                            "shape": {
+                              "type": "string",
+                              "enum": [
+                                "rect",
+                                "ellipse",
+                                "bubble"
+                              ],
+                              "description": "\"bubble\" = a speech bubble: a rounded box with a tail pointing at \"tail\" (the speaker's mouth). Put the words in a text layer on top."
+                            },
+                            "fill": {
+                              "type": "string",
+                              "description": "Colour as #rrggbb.",
+                              "examples": [
+                                "#FAF7F0"
+                              ],
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "width": {
+                              "type": "number",
+                              "minimum": 1,
+                              "description": "Width in pt, at least 1."
+                            },
+                            "height": {
+                              "type": "number",
+                              "minimum": 1,
+                              "description": "Height in pt, at least 1."
+                            },
+                            "radius": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "Corner radius in pt."
+                            },
+                            "bleed": {
+                              "type": "boolean",
+                              "description": "Lets the layer run off the page. Each edge must then go past the sheet edge or stay in the safe area. Not for text."
+                            },
+                            "stroke": {
+                              "type": "string",
+                              "description": "Colour as #rrggbb.",
+                              "examples": [
+                                "#FAF7F0"
+                              ],
+                              "allOf": [
+                                {
+                                  "pattern": "^#[0-9a-fA-F]{6}$",
+                                  "description": "Outline colour (a border drawn inside the edge). For comic panels, captions, bubbles."
+                                }
+                              ]
+                            },
+                            "strokeWidth": {
+                              "type": "number",
+                              "minimum": 0.5,
+                              "maximum": 12,
+                              "description": "Outline width in pt. Default 2."
+                            },
+                            "tail": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "y": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "additionalProperties": false,
+                              "description": "bubble only: where the tail points (the speaker's mouth), in page pt."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "x",
+                            "y",
+                            "shape",
+                            "fill",
+                            "width",
+                            "height"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "A layer to add. \"type\" picks image, text or shape."
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Stack position, 0 = bottom. Default: top."
+                    },
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "description": "A name for the new layer that later ops in the same call can use instead of its id."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "surface",
+                    "layer"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "add_scene"
+                      ]
+                    },
+                    "surface": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 84,
+                      "description": "1-based page number."
+                    },
+                    "assetId": {
+                      "type": "string",
+                      "description": "Asset id from add_image (starts with as_)."
+                    },
+                    "flipX": {
+                      "type": "boolean"
+                    },
+                    "crop": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "w": {
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1
+                        },
+                        "h": {
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Part of the picture to use; x + w and y + h at most 1. The page is square, so the centre square of this part is used. Default: the whole picture, or its centre square if it is not square."
+                    },
+                    "useReservedPage": {
+                      "type": "boolean",
+                      "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                    },
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "description": "A name for the new layer that later ops in the same call can use instead of its id."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "surface",
+                    "assetId"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A full-page picture (a scene) on a page, placed by the server: edge to edge with bleed, centred on the part of the page the reader sees (shifted 18pt away from the spine, so the strip lost in the fold is the picture's own edge). It goes behind the other layers. If pages later move to the other side of the spread, the server mirrors the placement."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "update_layer"
+                      ]
+                    },
+                    "layerId": {
+                      "type": "string",
+                      "description": "Layer id (from get_book or the call that added it)."
+                    },
+                    "set": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "description": "Optional name to recognise the layer."
+                        },
+                        "x": {
+                          "type": "number",
+                          "description": "Left edge in pt."
+                        },
+                        "y": {
+                          "type": "number",
+                          "description": "Top edge in pt."
+                        },
+                        "rotation": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180,
+                          "description": "Degrees clockwise, around the layer centre."
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "description": "0..1."
+                        },
+                        "bleed": {
+                          "type": "boolean",
+                          "description": "Lets the layer run off the page. Each edge must then go past the sheet edge or stay in the safe area. Not for text."
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 1,
+                          "description": "Width in pt. Images keep their aspect ratio. Images and text: at least 9."
+                        },
+                        "height": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 1,
+                              "description": "Height in pt. Text: null = fit the text; at least 6. Images: not settable, it follows width."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "assetId": {
+                          "type": "string",
+                          "description": "Asset id from add_image (starts with as_)."
+                        },
+                        "flipX": {
+                          "type": "boolean"
+                        },
+                        "flipY": {
+                          "type": "boolean"
+                        },
+                        "crop": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "w": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 1
+                                },
+                                "h": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 1
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y",
+                                "w",
+                                "h"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Part of the image to show, as fractions 0..1 of its width and height. x + w and y + h must be at most 1."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mask": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "ellipse",
+                            "rounded"
+                          ],
+                          "description": "Clip shape for the image."
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Corner radius in pt."
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "The text. Line breaks with \\n. **bold** and [word]{#hex} for a coloured word."
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "andika",
+                            "nunito",
+                            "quicksand",
+                            "literata",
+                            "fraunces",
+                            "fredoka",
+                            "patrick-hand"
+                          ],
+                          "description": "Font id. Default andika. See get_guide topic layout."
+                        },
+                        "size": {
+                          "type": "number",
+                          "minimum": 6,
+                          "maximum": 200,
+                          "description": "Font size in pt. Default 22. Story text 18-26."
+                        },
+                        "weight": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 900,
+                          "description": "Font weight 100-900. Default 400."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "valign": {
+                          "type": "string",
+                          "enum": [
+                            "top",
+                            "middle",
+                            "bottom"
+                          ]
+                        },
+                        "lineHeight": {
+                          "type": "number",
+                          "minimum": 0.8,
+                          "maximum": 3,
+                          "description": "Line height as a multiple of the size. Default depends on the font."
+                        },
+                        "letterSpacing": {
+                          "type": "number",
+                          "minimum": -0.1,
+                          "maximum": 0.5,
+                          "description": "In em. Default 0."
+                        },
+                        "background": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "color": {
+                                  "type": "string",
+                                  "description": "Colour as #rrggbb.",
+                                  "examples": [
+                                    "#FAF7F0"
+                                  ],
+                                  "allOf": [
+                                    {
+                                      "pattern": "^#[0-9a-fA-F]{6}$",
+                                      "description": "Background colour as #rrggbb, e.g. #FFF8EC (cream) behind dark text, #2B2B2B behind light text."
+                                    }
+                                  ]
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1,
+                                  "description": "0..1. Default 0.85. Lower lets more of the picture show through."
+                                },
+                                "padding": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 36,
+                                  "description": "Space between the text frame and the background's edge, in pt, 0-36. Default 12. With edge \"soft\" the fade happens in this space, so give soft edges 20-36."
+                                },
+                                "radius": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 72,
+                                  "description": "Corner radius in pt, 0-72. Default 0."
+                                },
+                                "edge": {
+                                  "type": "string",
+                                  "enum": [
+                                    "hard",
+                                    "soft"
+                                  ],
+                                  "description": "\"hard\" = a crisp edge, like a card. \"soft\" = fades out towards the edge, like a glow behind the words. Default \"hard\"."
+                                }
+                              },
+                              "required": [
+                                "color"
+                              ],
+                              "additionalProperties": false,
+                              "description": "A coloured area behind the text, for readability over a busy picture: cheaper than a new picture. Presets: see get_guide topic layout."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Text only. Replaces the whole background; null removes it."
+                        },
+                        "useReservedPage": {
+                          "type": "boolean",
+                          "description": "true = put this on page 1 or the last page on purpose. Those pages sit next to the inside cover and are kept for the title, a short dedication or \"The End\": a picture, or text over 25 words, is refused there without this flag. Only for deliberate exceptions."
+                        },
+                        "shape": {
+                          "type": "string",
+                          "enum": [
+                            "rect",
+                            "ellipse",
+                            "bubble"
+                          ],
+                          "description": "\"bubble\" = a speech bubble: a rounded box with a tail pointing at \"tail\" (the speaker's mouth). Put the words in a text layer on top."
+                        },
+                        "fill": {
+                          "type": "string",
+                          "description": "Colour as #rrggbb.",
+                          "examples": [
+                            "#FAF7F0"
+                          ],
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "stroke": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "Colour as #rrggbb.",
+                              "examples": [
+                                "#FAF7F0"
+                              ],
+                              "allOf": [
+                                {
+                                  "pattern": "^#[0-9a-fA-F]{6}$",
+                                  "description": "Outline colour (a border drawn inside the edge). For comic panels, captions, bubbles."
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "strokeWidth": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 12,
+                          "description": "Outline width in pt. Default 2."
+                        },
+                        "tail": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "y": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "additionalProperties": false,
+                              "description": "A point on the page in pt."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "Fields to change. Only fields that apply to the layer's type are allowed."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layerId",
+                    "set"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "delete_layer"
+                      ]
+                    },
+                    "layerId": {
+                      "type": "string",
+                      "description": "Layer id (from get_book or the call that added it)."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layerId"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "move_layer"
+                      ]
+                    },
+                    "layerId": {
+                      "type": "string",
+                      "description": "Layer id (from get_book or the call that added it)."
+                    },
+                    "to": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "front",
+                            "back"
+                          ]
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      ],
+                      "description": "\"front\", \"back\", or a stack index (0 = bottom)."
+                    },
+                    "surface": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "cover"
+                          ]
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 84,
+                          "description": "1-based page number."
+                        }
+                      ],
+                      "description": "Move the layer to this surface (same x, y)."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layerId",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "copy_layer"
+                      ]
+                    },
+                    "layerId": {
+                      "type": "string",
+                      "description": "Layer id (from get_book or the call that added it)."
+                    },
+                    "surface": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "cover"
+                          ]
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 84,
+                          "description": "1-based page number."
+                        }
+                      ],
+                      "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "description": "A name for the new layer that later ops in the same call can use instead of its id."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layerId",
+                    "surface"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "restore"
+                      ]
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Make the book look like this version again. Creates a new version; nothing is lost."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "1..100 ops, applied in order."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion",
+          "ops"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Edit a book (batch)",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "add_image",
+      "title": "Add an image",
+      "description": "Turn a picture into a book asset (does not place it; place it with add_scenes or add_layers). Give exactly one source: url, image (a ChatGPT file), base64, uploadId (clients with a shell: create_upload_url), or assetId (a picture from the signed-in user's library, see list_images). PNG or JPEG (no WebP). Prefer transparent PNG cut-outs. The same picture twice gives the asset already there. Returns its size, transparency and URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What it shows, e.g. \"Mila jumping, side view\"."
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "download_url": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url",
+                  "file_id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "ChatGPT file reference: an object {file_id, download_url}, not a JSON string. A plain string is treated as a URL."
+          },
+          "url": {
+            "type": "string",
+            "description": "Public https URL of the image (up to 3 redirects)."
+          },
+          "uploadId": {
+            "type": "string",
+            "description": "From an upload link (create_upload_url, for clients with a shell), after you PUT the file."
+          },
+          "base64": {
+            "type": "string",
+            "description": "The file as base64 (a data: URL prefix is fine). Small files only: up to 10 million characters (about 7 MB)."
+          },
+          "assetId": {
+            "type": "string",
+            "description": "A picture from the signed-in user's library (list_images) to use in this book too. Needs the user's account, and the book must be theirs."
+          },
+          "trim": {
+            "type": "boolean",
+            "description": "Crop transparent margins. Default true. Not with assetId."
+          }
+        },
+        "required": [
+          "bookId",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Add an image",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "generate_image",
+      "title": "Make a picture",
+      "description": "Make a picture-book illustration with papergarden's image model, for assistants that can't make pictures themselves (if you can, make it yourself and use add_image). Needs the user's papergarden account and costs image credits (get_credits): 1 credit per picture, any size (a page, a spread or the cover). Credits are kept only for a picture actually delivered; a refused or failed picture costs nothing. Returns at once with a jobId; the picture takes about 30-120 s. Start every page's picture in a row, then call get_image_job with all the jobIds: it waits for them. Done pictures are already book assets: place them with add_scenes (full page) or add_layers. Sizes (width x height, multiples of 16, up to 4.2 megapixels): a page 1280x1280 (the default), a spread 2560x1280, a wraparound cover 2560x1392. No cut-outs (transparent pictures) yet. Picture-book illustrations only: no photographs or photorealism, nothing sexual, no gore.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What it shows, e.g. \"Mila jumping, side view\". Becomes the asset label."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "The full prompt: the style sentence, what each reference is for (\"image 1 is the character sheet of Mila\"), action, pose, camera, the Keep and Change lists, where text will go, \"no text, no letters\"."
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Asset id from add_image (starts with as_)."
+            },
+            "maxItems": 8,
+            "description": "Up to 8 assetIds of this book the picture must match: character sheets, set plates, the style sample. Name each one's job in the prompt, in this order."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Pixels, a multiple of 16. Default 1280."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Pixels, a multiple of 16. Default 1280. At most 4.2 megapixels, sides at most 3:1."
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium"
+            ],
+            "description": "Default \"medium\" (sharp enough for print). \"low\" for quick tries."
+          },
+          "transparent": {
+            "type": "boolean",
+            "description": "Cut-outs aren't available yet: true is refused. Default false: a full scene."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 84,
+            "description": "The page this picture is for: the book shows it as being painted there until it is done. You still place it yourself."
+          }
+        },
+        "required": [
+          "bookId",
+          "label",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Make a picture",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": false
+      },
+      "execution": {
+        "taskSupport": "optional"
+      }
+    },
+    {
+      "name": "get_image_job",
+      "title": "Check pictures",
+      "description": "How the pictures started with generate_image are doing. Waits up to waitSeconds (default 30, at most 45) and answers as soon as one of them is done, so call it again and again until allFinished; no sleep needed in between. Done: the picture is a book asset (place it with add_scenes or add_layers) and a small preview is attached to look at. Failed or cancelled: error.fix says what to do; its image credits went back. Without jobIds: the user's newest 20 (of bookId, if given).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "From generate_image (starts with ij_)."
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "1..20 jobIds from generate_image."
+          },
+          "bookId": {
+            "type": "string",
+            "description": "Without jobIds: only this book's pictures."
+          },
+          "waitSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 45,
+            "description": "0..45. 0 = answer at once."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check pictures",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "cancel_image_job",
+      "title": "Cancel a picture",
+      "description": "Stop a picture that is still being made (generate_image); its image credits go back. A finished picture stays (it is an asset of the book).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "From generate_image (starts with ij_)."
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Cancel a picture",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_credits",
+      "title": "Image credits",
+      "description": "The signed-in user's image credits for generate_image, what a picture costs, the packs for sale and buyUrl: the papergarden.ai page where the user buys more (only the user pays; never open it for them).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Image credits",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "create_upload_url",
+      "title": "Create upload links",
+      "description": "One-time upload links for a book. With a shell or HTTP client (Codex, Claude Code): PUT local image files to uploadUrl; with ?label=... each file becomes a book asset right away (no add_image call needed). Ask for all the links you need at once with count. For photos only the user has (one they showed you that you can't pass to add_image, e.g. in Claude.ai): give them pageUrl, where they add 1-3 photos of one person, pet or thing; get_book then lists them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many links. Default 1, max 50."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Who or what is in the photos, for pageUrl, e.g. \"Mila\": the page fills it in, and the photos are labelled \"Photo of Mila\"."
+          }
+        },
+        "required": [
+          "bookId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create upload links",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "render",
+      "title": "See pages",
+      "description": "A picture (JPEG) of pages, a spread or the whole book as a contact sheet, as the reader will see it: pages trimmed, the fold shaded on the spine side, the cover with its wrap folded away. Use it to judge your layout like an art director. guides: true shows the whole print sheet instead, with trim (red), safe area (green), the fold band next to the spine (amber) and the cover wrap (shaded).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "what": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "cover"
+                          ]
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 84,
+                          "description": "1-based page number."
+                        }
+                      ],
+                      "description": "\"cover\" or a 1-based page number. Page 1 is a right-hand page; spreads are 2+3, 4+5, ..."
+                    },
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "description": "Up to 6 surfaces, e.g. [\"cover\", 3]."
+                  }
+                },
+                "required": [
+                  "pages"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "spread": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 84,
+                    "description": "Any page of the spread. 1 = page 1 alone; 2 or 3 = spread 2+3."
+                  }
+                },
+                "required": [
+                  "spread"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "contactSheet": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ],
+                    "description": "Cover plus every spread, small. Best check before ordering."
+                  }
+                },
+                "required": [
+                  "contactSheet"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "What to draw: { pages }, { spread } or { contactSheet: true }."
+          },
+          "guides": {
+            "type": "boolean",
+            "description": "Show the whole print sheet with trim, safe-area, fold and wrap guides. Default false (the reader's view)."
+          },
+          "widthPx": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 2400,
+            "description": "Image width. Default 1200 (contact sheet 1600). Rounded to the nearest of 400, 800, 1200, 1600, 2000, 2400."
+          }
+        },
+        "required": [
+          "bookId",
+          "what"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "See pages",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "create_order",
+      "title": "Order the printed book",
+      "description": "Start an order for the book as it is at baseVersion (frozen: later edits don't change it). Runs the print check first. Give email, shippingAddress and shippingLevel now or later with update_order. When nothing is missing, the order has a checkoutUrl: give it to the user to pay (only a person pays). A book has at most one unpaid order: calling this again reuses it as it is; if the book changed since, it has bookChange (ask the user which version to print). €39 per copy + shipping.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "The version to print: the one you last saw."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Copies, 1-10. Default 1."
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "The buyer's email: receipt, updates, and the link to keep the book."
+          },
+          "shippingAddress": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Recipient's first and last name. May differ from the buyer (gifts)."
+              },
+              "line1": {
+                "type": "string",
+                "description": "Street and number. Max 30 characters."
+              },
+              "line2": {
+                "type": "string",
+                "description": "Apartment, floor, etc. Max 30 characters."
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "description": "State, province or prefecture: its ISO 3166-2 code without the country part (CA for US-CA, 13 for JP-13) or its name. Required for AE, AU, BR, CA, CN, CO, CR, ES, HN, ID, IN, IQ, IT, JM, JP, KN, KR, MX, PG, SV, TW, US."
+              },
+              "postcode": {
+                "type": "string",
+                "description": "Postal code. Required, except in countries without postcodes (AE, AG, AO, AQ, AW, BF, BI, BJ, BO, BQ, BS, BV, BW, BZ, CD, CG, CI, CK, CM, CW, DJ, DM, ER, FJ, GA, GD, GH, GM, GY, HK, JM, KN, LC, LY, ML, MO, MR, MS, MW, PA, PS, QA, RW, SC, SR, SX, TD, TF, TG, TL, TO, UG, VU, WS, ZW): leave it out or empty there."
+              },
+              "country": {
+                "type": "string",
+                "description": "ISO-2 country code. papergarden ships to 215 countries and territories, nearly everywhere: get_guide (topic \"ordering\") lists the few it can't ship to, llms.txt all of them."
+              },
+              "phone": {
+                "type": "string",
+                "description": "Phone number for the courier, e.g. +31 6 1234 5678."
+              },
+              "taxId": {
+                "type": "string",
+                "description": "Recipient's tax ID, required by customs for BR, CL, MX: CPF or CNPJ (Brazil), RUT (Chile), RFC (Mexico). Ignored elsewhere."
+              }
+            },
+            "required": [
+              "name",
+              "line1",
+              "city",
+              "country",
+              "phone"
+            ],
+            "additionalProperties": false,
+            "description": "Shipping address."
+          },
+          "shippingLevel": {
+            "type": "string",
+            "description": "One of the order's shippingOptions[].level."
+          },
+          "acceptSuggestion": {
+            "type": "boolean",
+            "description": "true = use the printer's addressSuggestion instead of the typed address."
+          },
+          "keepAddress": {
+            "type": "boolean",
+            "description": "true = the user keeps their address as typed, ignoring addressSuggestion."
+          }
+        },
+        "required": [
+          "bookId",
+          "baseVersion"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Order the printed book",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "update_order",
+      "title": "Change an unpaid order",
+      "description": "Set or change quantity, email, shippingAddress (returns live shippingOptions with prices) or shippingLevel on an unpaid order. When nothing is missing, the order gets a checkoutUrl for the user to pay. When the order has bookChange, printVersion records the user's choice of version. Same input twice gives the same order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "description": "Order id from create_order (starts with or_). Also the key to change the unpaid order: keep it private."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Copies, 1-10. Default 1."
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "The buyer's email: receipt, updates, and the link to keep the book."
+          },
+          "shippingAddress": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Recipient's first and last name. May differ from the buyer (gifts)."
+              },
+              "line1": {
+                "type": "string",
+                "description": "Street and number. Max 30 characters."
+              },
+              "line2": {
+                "type": "string",
+                "description": "Apartment, floor, etc. Max 30 characters."
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "description": "State, province or prefecture: its ISO 3166-2 code without the country part (CA for US-CA, 13 for JP-13) or its name. Required for AE, AU, BR, CA, CN, CO, CR, ES, HN, ID, IN, IQ, IT, JM, JP, KN, KR, MX, PG, SV, TW, US."
+              },
+              "postcode": {
+                "type": "string",
+                "description": "Postal code. Required, except in countries without postcodes (AE, AG, AO, AQ, AW, BF, BI, BJ, BO, BQ, BS, BV, BW, BZ, CD, CG, CI, CK, CM, CW, DJ, DM, ER, FJ, GA, GD, GH, GM, GY, HK, JM, KN, LC, LY, ML, MO, MR, MS, MW, PA, PS, QA, RW, SC, SR, SX, TD, TF, TG, TL, TO, UG, VU, WS, ZW): leave it out or empty there."
+              },
+              "country": {
+                "type": "string",
+                "description": "ISO-2 country code. papergarden ships to 215 countries and territories, nearly everywhere: get_guide (topic \"ordering\") lists the few it can't ship to, llms.txt all of them."
+              },
+              "phone": {
+                "type": "string",
+                "description": "Phone number for the courier, e.g. +31 6 1234 5678."
+              },
+              "taxId": {
+                "type": "string",
+                "description": "Recipient's tax ID, required by customs for BR, CL, MX: CPF or CNPJ (Brazil), RUT (Chile), RFC (Mexico). Ignored elsewhere."
+              }
+            },
+            "required": [
+              "name",
+              "line1",
+              "city",
+              "country",
+              "phone"
+            ],
+            "additionalProperties": false,
+            "description": "Shipping address."
+          },
+          "shippingLevel": {
+            "type": "string",
+            "description": "One of the order's shippingOptions[].level."
+          },
+          "acceptSuggestion": {
+            "type": "boolean",
+            "description": "true = use the printer's addressSuggestion instead of the typed address."
+          },
+          "keepAddress": {
+            "type": "boolean",
+            "description": "true = the user keeps their address as typed, ignoring addressSuggestion."
+          },
+          "printVersion": {
+            "type": "string",
+            "enum": [
+              "current",
+              "ordered"
+            ],
+            "description": "Only when the user chose, after the book changed (bookChange): \"current\" = print the book as it is now (runs the print check; a new payment page), \"ordered\" = print the order's version anyway."
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Change an unpaid order",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_orders",
+      "title": "Check orders",
+      "description": "One order (orderId) or all orders of a book (bookId): status, price, payment link, tracking, problems. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "description": "Order id from create_order (starts with or_). Also the key to change the unpaid order: keep it private."
+          },
+          "bookId": {
+            "type": "string",
+            "description": "The book id from create_book (starts with bk_). It is also the edit key: keep it private."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check orders",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "list_books",
+      "title": "List my books",
+      "description": "The signed-in user's books across chats (needs the papergarden account connected). Anonymous books appear here once the user claims them. include [\"cover\"] adds each cover.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "include": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "cover"
+                  ]
+                }
+              ]
+            },
+            "description": "[\"cover\"] = also return each book's cover with its layers. Default: none."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List my books",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "list_images",
+      "title": "List the user's pictures",
+      "description": "The signed-in user's picture library: every picture made for their books (character sheets, the family dog, a favourite toy), newest first, up to 500. Use one in another book with add_image's assetId instead of drawing it again. Needs the user's account. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List the user's pictures",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "send_feedback",
+      "title": "Send feedback to papergarden",
+      "description": "Send the papergarden team a problem report or a feature idea, in the user's words. Use it only when the user asks to report a bug or request a feature (or agrees when you offer it), and never without their say-so: show them what you will send first. Write the message from what the user said (what they did, what happened, what they expected); add no personal data they didn't write themselves (no names, addresses or emails). Add bookId or orderId if it's about one of their books or orders. contact: true only if the user agrees to be emailed back about it. Needs the user's papergarden account. Only adds: changes no book or order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "problem",
+              "idea",
+              "other"
+            ],
+            "description": "\"problem\" = something doesn't work, \"idea\" = a feature or change they want, \"other\" = anything else."
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "What to tell the team, 1..4000 characters, in the user's words. For a problem: what they did, what happened, what they expected."
+          },
+          "bookId": {
+            "type": "string",
+            "description": "The user's book it is about, if any. Must be one of theirs."
+          },
+          "orderId": {
+            "type": "string",
+            "description": "The user's order it is about, if any. Must be one of theirs."
+          },
+          "contact": {
+            "type": "boolean",
+            "description": "true = the user agrees to be emailed back about this (at their account's email). Default false: ask them first."
+          }
+        },
+        "required": [
+          "kind",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Send feedback to papergarden",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    }
+  ]
+}

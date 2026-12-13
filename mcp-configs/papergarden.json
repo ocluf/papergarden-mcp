@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "papergarden": {
+      "type": "http",
+      "url": "https://papergarden.ai/mcp"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "papergarden",
+  "version": "1.0.0",
+  "description": "Make a personalized children's picture book with ChatGPT, Claude or on the site, and get it printed as a real hardcover and mailed to your door.",
+  "author": {
+    "name": "papergarden",
+    "email": "support@papergarden.ai",
+    "url": "https://papergarden.ai"
+  },
+  "homepage": "https://papergarden.ai",
+  "repository": "https://github.com/ocluf/papergarden-mcp",
+  "license": "MIT",
+  "keywords": [
+    "picture-book",
+    "childrens-books",
+    "personalized-gifts",
+    "storytelling",
+    "book-printing",
+    "mcp",
+    "mcp-server"
+  ],
+  "logo": "logo.png",
+  "mcpServers": {
+    "papergarden": {
+      "url": "https://papergarden.ai/mcp"
+    }
+  }
+}
