@@ -4,7 +4,7 @@ description: Make a printed hardcover picture book with papergarden (MCP or REST
 license: MIT
 compatibility: Needs network access to https://papergarden.ai (MCP server https://papergarden.ai/mcp with OAuth sign-in, or the REST API).
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: papergarden
   homepage: https://papergarden.ai
   tags: picture book, children's book, printing, mcp
@@ -58,7 +58,10 @@ wins, except the rules that always hold.
   storyboard of several pages in one image, and no words in a picture (the
   text is a text layer). Asked for many at once, image tools tend to
   return one collage: draw about four pictures per batch, each as its own
-  image, and carry on with the next batch without asking.
+  image, and carry on with the next batch without asking. One generated
+  picture per scene: a sheet of scenes cut into pages with `crop` prints
+  blurry, each page getting a fraction of the pixels (`blurry_picture`
+  warning). Character sheets used as references are fine.
 - **Feedback only with the user's say-so.** When the user wants to report
   a problem with papergarden or asks for a feature, offer `send_feedback`
   (signed in): show them the message first, in their words, with nothing
