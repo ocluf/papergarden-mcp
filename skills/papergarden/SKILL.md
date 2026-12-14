@@ -114,14 +114,14 @@ wins, except the rules that always hold.
 3. **Set up the book.** `create_book` (title, even page count 24-84: the
    story pages plus page 1 and the last page, see Page plan: a story of N
    spreads needs 2N + 2 pages), each spread's text on its left page with
-   `add_layers` (all pages in one call) and the manuscript in its page
-   note. `show_book` once (or give the `viewUrl`) so the user can
-   read along while the pictures come in; don't wait for an answer.
+   `add_layers` (all pages in one call): the text layers are the only
+   place the words live, so don't copy them into a note. `show_book` once
+   (or give the `viewUrl`) so the user can read along while the pictures
+   come in; don't wait for an answer.
 4. **Plan the pictures** (see Pictures and Layout): the bible (age
    included) in `notes` (`set_book`), and each spread's plan in its
-   page notes: the exact text (the left page), the picture (the right
-   page), the camera, the state line. The standard spread is words left,
-   picture right (see Layout).
+   page notes: the picture (the right page), the camera, the state line.
+   The standard spread is words left, picture right (see Layout).
 5. **The look**: make the style sample and the character sheet (from the
    photo, or the description; a photo you can't pass to `add_image` comes
    in through papergarden's photo page, see Pictures) and check them yourself against what the
@@ -156,15 +156,19 @@ wins, except the rules that always hold.
 8. **Done** only when `readiness.printReady` and
    `readiness.complete`, every warning is fixed or chosen on purpose, and
    you did all three review passes. `printReady` alone means nothing: a blank
-   book is printable. After an interruption, resume the whole plan. Then
+   book is printable. After an interruption, resume the whole plan from
+   the book as it is now (`get_book`). Then
    `show_book` (or the view link) and offer two options: order the
    hardcover (see Ordering), or change something. The user decides.
 
-**Changing a book later** (a new chat): `get_book` and read `notes` and
-the page notes first: that is the plan. Change the plan, then the pages, and
-keep the notes current. Change the text first and show the user
-the changed lines; tell them what it does to the rest of the story before
-you draw.
+**Changing a book later** (a new chat): `get_book` first. The words on the
+pages are the text, as the user may have edited them by hand since you
+wrote them; a page note may still quote the text from when the book was
+planned: the page wins. `notes` and the page notes hold the rest of the
+plan: keep them current. Change words only where the user asks, and never
+put back text from a note, an earlier version or your memory of the story.
+Change the text first and show the user the changed lines; tell them what
+it does to the rest of the story before you draw.
 
 The bookId is the key, and a claimed book opens only for its owner's
 sign-in (another account gets `book_not_found`; without sign-in,
