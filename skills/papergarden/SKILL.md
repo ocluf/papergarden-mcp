@@ -4,7 +4,7 @@ description: Make a printed hardcover picture book with papergarden (MCP or REST
 license: MIT
 compatibility: Needs network access to https://papergarden.ai (MCP server https://papergarden.ai/mcp with OAuth sign-in, or the REST API).
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   author: papergarden
   homepage: https://papergarden.ai
   tags: picture book, children's book, printing, mcp
@@ -230,8 +230,10 @@ picture on the page, cut-outs and the page colour included.
 2. **Character sheet** per main character, in the style, full body, plain
    background. From a photo, draw the character in the style; after the
    sheet, stop using the photo (it pulls pictures towards realism).
-   papergarden deletes a photo used only as a reference 30 days after the
-   book's last change; the sheet stays.
+   Label a photo you add to the book (`add_image`, any source) "Photo of
+   <name>", and never a picture you made: papergarden deletes photos on no
+   page 30 days after the book's last change, as it promises the user. The
+   sheet stays.
 3. **Set plates**: each recurring place, empty, in the style, laid out like
    the bible. They fix the layout, never the camera.
 4. **Each page is a new picture.** References: the set plate and the

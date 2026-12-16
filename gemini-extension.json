@@ -1,6 +1,6 @@
 {
   "name": "papergarden",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Make a personalized children's picture book with ChatGPT, Claude or on the site, and get it printed as a real hardcover and mailed to your door.",
   "mcpServers": {
     "papergarden": {
