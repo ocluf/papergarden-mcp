@@ -452,11 +452,22 @@ only changes the words of text layers (`update_layers` with just `text`)
 goes on top of a newer version when nobody changed those words since; its
 `adjustments` say so. The book's owner can also edit the words by hand on
 the book page: such versions say "(by the book's owner, on the website)".
-Keep their words unless they ask otherwise. `surface` is `"cover"` or a
+Keep their words unless they ask otherwise: after such a conflict, read the
+book and change only what the user asked, never resend your old text. `surface` is `"cover"` or a
 1-based page number. Tools that add layers return their `layerIds`.
-Every version is kept; `restore_version` undoes. Smallest layers: pictures
+Every version is kept; `restore_version` undoes (its `adjustments` name the
+owner's own edits it undid: tell the user). Smallest layers: pictures
 and text frames 9pt wide (a picture also at least 1pt high), text 6pt
 high, shapes 1pt.
+
+- **A picture made again**: `add_scenes` on a page that has a full-page
+  picture puts the new one on top; remove the old one with `delete_layers`
+  (a picture under another is a `hidden_picture` warning).
+- **Add and delete whole spreads** mid-book: two pages, after an odd page
+  (`add_pages` `count: 2, after: 5` puts a new spread 6+7 between 4+5 and the
+  old 6+7). One page more or less moves every later page to the other side
+  of its spread, so each picture faces the next scene's text (`adjustments`
+  say so; `spread_sides_flipped` warning).
 
 | tool | fields (besides bookId, baseVersion) |
 |---|---|
