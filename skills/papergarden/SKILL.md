@@ -4,7 +4,7 @@ description: Make a printed hardcover picture book with papergarden (MCP or REST
 license: MIT
 compatibility: Needs network access to https://papergarden.ai (MCP server https://papergarden.ai/mcp with OAuth sign-in, or the REST API).
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   author: papergarden
   homepage: https://papergarden.ai
   tags: picture book, children's book, printing, mcp
@@ -196,6 +196,32 @@ All art comes from an image model; papergarden does not draw. Image models
 copy their references (same pose, same smile, same camera), fill rooms with
 clutter and drift towards glossy realism. Everything here works against
 those habits.
+
+### Pictures the user already has
+
+Some users come with finished pictures: made earlier in ChatGPT or another
+image tool, or drawn by a child. Those are the book's pictures. Use them as
+they are; never redraw, restyle or extend one unless the user asks. No
+style sample or character sheet, unless you also make new pictures.
+
+- **Look at each picture and its shape before you place it** (`add_image`
+  returns `width` and `height`). Pages are square. Nothing is ever
+  stretched: `add_scenes` keeps the centre square and cuts off the rest
+  (a 2:3 picture loses a third), and `adjustments` says how much.
+- **Only background at the edges**: `add_scenes` as it is.
+- **Everything important fits in a square, but not the centre one**: give
+  `add_scenes` a `crop` around it.
+- **A head, a hand or words would be cut**: place the whole picture smaller
+  with `add_layers`, in the visible part of the page, on a paper colour that
+  suits it, with `mask: "rounded"` (a frame on purpose, so no
+  `boxed_picture` warning).
+- **Many pictures of one shape** (all portrait, say): choose one way for the
+  whole book, so the pages look alike. If both ways lose something, ask once,
+  with options ("1. Fill the page, the edges are cut, 2. Show the whole
+  picture with a border").
+- **Words painted into a picture** are part of it: don't cut them, and don't
+  set the same words again as a text layer.
+- `render` every page with such a picture and compare it with the original.
 
 ### The book bible (in the book's notes)
 
