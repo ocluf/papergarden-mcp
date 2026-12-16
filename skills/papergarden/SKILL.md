@@ -4,7 +4,7 @@ description: Make a printed hardcover picture book with papergarden (MCP or REST
 license: MIT
 compatibility: Needs network access to https://papergarden.ai (MCP server https://papergarden.ai/mcp with OAuth sign-in, or the REST API).
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   author: papergarden
   homepage: https://papergarden.ai
   tags: picture book, children's book, printing, mcp
@@ -138,24 +138,28 @@ wins, except the rules that always hold.
    The cover). Between calls say at most one line ("Pages 1-8 done."). If
    your turn ends before the book is done, carry on in the next one without
    asking.
-7. **Review in three passes**: (a) `issues` and `readiness`; (b) `render`
+7. **Review in four passes**: (a) `issues` and `readiness`; (b) `render`
    every spread and look at the words on it: does text cover a face, a hand
    or what the page is about, or sit where it's hard to read? Move it to a
    calmer spot, give it a background (see Layout), or make the picture again
    with room for the text; (c) compare each spread with its neighbours
    against the state lines and the bible, then the whole sequence: is a
    stretch of pages in the wrong light, the same camera, the wrong size?
+   Check every character against their sheet (a teddy stays a teddy, the
+   same clothes within a scene) and the season and weather of the story.
    Then the cover alone, as a picture. In every spread, look at the middle
    strip: something cut in two or lost there (a path's end, a splash, half
    a bed) means moving the text won't help; make the picture again. In every spread picture and the
    cover, look for a fold, crease, stripe or shadow the image model painted
-   into the middle; one there is a picture to make again. Fix what fails;
-   at most two rounds.
+   into the middle; one there is a picture to make again. (d) Proofread
+   the whole text in the book's language: spelling, grammar, no word from
+   another language, one style of quote marks, single spaces. Fix what
+   fails; at most two rounds.
    If you can't see the images `render` returns, say so and ask the user
    to look at the preview.
 8. **Done** only when `readiness.printReady` and
    `readiness.complete`, every warning is fixed or chosen on purpose, and
-   you did all three review passes. `printReady` alone means nothing: a blank
+   you did all four review passes. `printReady` alone means nothing: a blank
    book is printable. After an interruption, resume the whole plan from
    the book as it is now (`get_book`). Then
    `show_book` (or the view link) and offer two options: order the
@@ -195,9 +199,10 @@ those habits.
 
 ### The book bible (in the book's notes)
 
-- **Characters and key props**: look, size, clothes for each part of the
-  story, and what never changes. A prop the story depends on gets its size
-  written down.
+- **Characters and key props**: everyone who appears on more than one
+  page, side characters and pets too: look, size, clothes for each part of
+  the story (fit for its season and weather), and what never changes (a
+  toy stays a toy). A prop the story depends on gets its size written down.
 - **Places**: a floor plan of every recurring place, seen from the door
   ("bed along the right wall, window above it, lamp to its left"). The
   camera moves; the furniture doesn't.
@@ -227,8 +232,10 @@ picture on the page, cut-outs and the page colour included.
 ### Making the pictures
 
 1. **Style sample**: one small picture in the medium, to agree the look.
-2. **Character sheet** per main character, in the style, full body, plain
-   background. From a photo, draw the character in the style; after the
+2. **Character sheet** for every person, animal or toy that appears on more
+   than one page (not only the main character), in the style, full body,
+   plain background, in the bible's clothes. Every picture with them uses
+   their sheet as a reference. From a photo, draw the character in the style; after the
    sheet, stop using the photo (it pulls pictures towards realism).
    Label a photo you add to the book (`add_image`, any source) "Photo of
    <name>", and never a picture you made: papergarden deletes photos on no
@@ -263,8 +270,9 @@ picture on the page, cut-outs and the page colour included.
    hands) carry the feelings, and fewer things must match. Characters act:
    run, hide, reach, sulk; not the same smile at the camera.
 9. **Check each picture before it goes in**: state line, bible, the page
-   before, a new pose, room for the text, and what the text says happens
-   (sitting on his hands, the pawn at the edge). If not, make it again. A picture
+   before, a new pose, room for the text, what the text says happens
+   (sitting on his hands, the pawn at the edge), each character against their sheet (clothes, size, kind), and
+   hands and faces drawn right. If not, make it again. A picture
    fills one page or one spread; reuse it elsewhere only as a deliberate
    echo (`repeated_picture` warning).
 

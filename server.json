@@ -3,7 +3,7 @@
   "name": "ai.papergarden/papergarden",
   "title": "papergarden",
   "description": "Make a children's picture book in a chat and order it as a printed hardcover.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "websiteUrl": "https://papergarden.ai",
   "repository": {
     "url": "https://github.com/ocluf/papergarden-mcp",
