@@ -227,7 +227,7 @@
           "notes": {
             "type": "string",
             "maxLength": 20000,
-            "description": "The plan: manuscript, palette, style, characters."
+            "description": "The plan: characters, look, the story's outline. Not the pages' words."
           },
           "background": {
             "type": "string",
@@ -433,7 +433,7 @@
     {
       "name": "set_page",
       "title": "Set a page's colour or note",
-      "description": "Give a page or the cover its own paper colour (null = follow the book colour again) and set your note for it (e.g. its manuscript text and picture plan). Replaces the old value. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
+      "description": "Give a page or the cover its own paper colour (null = follow the book colour again) and set your note for it (its picture plan: what the picture shows, the camera, the state line; not the page's words). Replaces the old value. Every version is kept: restore_version brings the old one back. Send baseVersion = the version you last saw. Returns the new version and the print issues on the pages it touched.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -490,7 +490,7 @@
                 "type": "null"
               }
             ],
-            "description": "Your note for this page, e.g. its manuscript text."
+            "description": "Your note for this page: its picture plan. The words go on the page, not here."
           }
         },
         "required": [
@@ -1764,7 +1764,7 @@
                     "notes": {
                       "type": "string",
                       "maxLength": 20000,
-                      "description": "The plan: manuscript, palette, style, characters."
+                      "description": "The plan: characters, look, the story's outline. Not the pages' words."
                     },
                     "background": {
                       "type": "string",
@@ -1945,7 +1945,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "Your note for this page, e.g. its manuscript text."
+                      "description": "Your note for this page: its picture plan. The words go on the page, not here."
                     }
                   },
                   "required": [
