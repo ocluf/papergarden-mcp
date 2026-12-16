@@ -4,7 +4,7 @@ description: Make a printed hardcover picture book with papergarden (MCP or REST
 license: MIT
 compatibility: Needs network access to https://papergarden.ai (MCP server https://papergarden.ai/mcp with OAuth sign-in, or the REST API).
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: papergarden
   homepage: https://papergarden.ai
   tags: picture book, children's book, printing, mcp
@@ -550,7 +550,7 @@ Only a person pays; you do everything else.
    their **email**, the **shipping address** (name, line1, city, postcode,
    country ISO-2, phone; the recipient can be someone else, e.g. a gift),
    then the **shipping speed** from `shippingOptions` (each with price and
-   delivery estimate). `quantity` for more copies (up to 10; more than 10:
+   delivery estimate, the soonest to arrive first). `quantity` for more copies (up to 10; more than 10:
    the user emails support@papergarden.ai).
 3. When `missing` is empty the order has `checkoutUrl`: the order page on
    papergarden.ai. Show the total (`price.display`) and give the link as
