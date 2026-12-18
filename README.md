@@ -2,6 +2,8 @@
 
 # papergarden
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ocluf-papergarden-mcp-c3b9662f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ocluf-papergarden-mcp-c3b9662f)
+
 A picture book starring your child, printed as a hardcover.
 
 Make a personalized children's picture book with ChatGPT, Claude or on the site, and get it printed as a real hardcover and mailed to your door.
